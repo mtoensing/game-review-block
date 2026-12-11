@@ -2,7 +2,7 @@
 Contributors:      MarcDK
 Tags:              block, review, schema, rating, shortscore
 Requires at least: 5.9
-Tested up to:      7.0
+Tested up to:      7.2
 Stable tag:        5.0.1
 Requires PHP:      7.0
 License:           GPL-2.0-or-later
