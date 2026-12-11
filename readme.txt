@@ -3,7 +3,7 @@ Contributors:      MarcDK
 Tags:              block, review, schema, rating, shortscore
 Requires at least: 5.9
 Tested up to:      7.2
-Stable tag:        5.0.1
+Stable tag:        5.0.2
 Requires PHP:      7.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -36,6 +36,11 @@ Contribute to this plugin on [GitHub](https://github.com/mtoensing/game-review-b
 1. Activate the plugin through the 'Plugins' screen in WordPress
 
 == Changelog ==
+= 5.0.2 =
+* Animate the review table rows when the table first comes into view and when visitors change the sort order.
+* Respect the visitor’s reduced-motion preference.
+* Tested with WordPress 7.2.
+
 = 5.0.1 =
 * Prepared release for WordPress 7.0 compatibility.
 

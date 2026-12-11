@@ -1,5 +1,10 @@
 == Changelog ==
 
+= 5.0.2 =
+* Animate the review table rows when the table first comes into view and when visitors change the sort order.
+* Respect the visitor’s reduced-motion preference.
+* Tested with WordPress 7.2.
+
 = 5.0.0 =
 * Major release with broad internal updates across editor preview, render logic, table handling, caching and CI workflows.
 
