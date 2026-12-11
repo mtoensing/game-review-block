@@ -92,7 +92,7 @@ document.addEventListener( 'DOMContentLoaded', function () {
 							row,
 							row.getBoundingClientRect(),
 						] )
-				  );
+					);
 			rowAnimations.forEach( ( animation ) => animation.cancel() );
 			rowAnimations = [];
 

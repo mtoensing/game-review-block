@@ -25,6 +25,6 @@
 		"@wordpress/i18n": "^6.14.0"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "^31.6.0"
+		"@wordpress/scripts": "^37.3.0"
 	}
 }
