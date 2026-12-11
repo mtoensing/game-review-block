@@ -34,9 +34,14 @@ document.addEventListener( 'DOMContentLoaded', function () {
 		}
 
 		const rows = Array.from( tBody.querySelectorAll( 'tr' ) );
+		const reducedMotion = window.matchMedia(
+			'(prefers-reduced-motion: reduce)'
+		);
+		let rowAnimations = [];
 
-		function sortTable( column, asc ) {
+		function sortTable( column, asc, intro = false ) {
 			const dirModifier = asc ? 1 : -1;
+			const previousRows = rows.slice();
 
 			rows.sort( ( a, b ) => {
 				const aCell = a.cells[ column ];
@@ -72,9 +77,81 @@ document.addEventListener( 'DOMContentLoaded', function () {
 				);
 			} );
 
-			const fragment = document.createDocumentFragment();
-			rows.forEach( ( row ) => fragment.appendChild( row ) );
-			tBody.replaceChildren( fragment );
+			const orderChanged = rows.some(
+				( row, index ) => row !== previousRows[ index ]
+			);
+			if ( ! orderChanged && ! intro ) {
+				return;
+			}
+
+			// Capture the displayed positions so another click can interrupt a move.
+			const previousPositions = reducedMotion.matches
+				? null
+				: new Map(
+						rows.map( ( row ) => [
+							row,
+							row.getBoundingClientRect(),
+						] )
+				  );
+			rowAnimations.forEach( ( animation ) => animation.cancel() );
+			rowAnimations = [];
+
+			if ( orderChanged ) {
+				const fragment = document.createDocumentFragment();
+				rows.forEach( ( row ) => fragment.appendChild( row ) );
+				tBody.replaceChildren( fragment );
+			}
+
+			if ( ! previousPositions ) {
+				return;
+			}
+
+			const viewportHeight = window.innerHeight;
+			const visibleTop = Math.max( 0, tBody.getBoundingClientRect().top );
+			const positions = rows.map( ( row ) =>
+				row.getBoundingClientRect()
+			);
+
+			rows.forEach( ( row, index ) => {
+				const before = previousPositions.get( row );
+				const after = positions[ index ];
+				const offset = before.top - after.top;
+				if (
+					( ! offset && ! intro ) ||
+					( ( before.bottom <= 0 || before.top >= viewportHeight ) &&
+						( after.bottom <= 0 || after.top >= viewportHeight ) )
+				) {
+					return;
+				}
+
+				// Stagger by destination so the visible rows settle from top to bottom.
+				const delay = Math.max(
+					0,
+					Math.min( 105, ( after.top - visibleTop ) * 0.22 )
+				);
+				const longMove =
+					! offset || Math.abs( offset ) > after.height * 2;
+				const distance = longMove
+					? ( Math.sign( offset ) || 1 ) * 18
+					: offset;
+				rowAnimations.push(
+					row.animate(
+						[
+							{
+								transform: `translate3d(0, ${ distance }px, 0)`,
+								opacity: longMove ? 0 : 1,
+							},
+							{ transform: 'translate3d(0, 0, 0)', opacity: 1 },
+						],
+						{
+							delay,
+							fill: 'backwards',
+							duration: 360,
+							easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+						}
+					)
+				);
+			} );
 		}
 
 		function updateHeaderClasses( index, asc ) {
@@ -93,11 +170,30 @@ document.addEventListener( 'DOMContentLoaded', function () {
 			updateURLParameter( 'order', 'desc' );
 		}
 
-		sortTable( column, order );
+		let initialSortObserver;
+
 		updateHeaderClasses( column, order );
+		if ( reducedMotion.matches ) {
+			sortTable( column, order );
+		} else {
+			// Wait until the viewport reveals more than the edge of the first row.
+			initialSortObserver = new window.IntersectionObserver(
+				( [ entry ], observer ) => {
+					if ( ! entry.isIntersecting ) {
+						return;
+					}
+
+					observer.disconnect();
+					sortTable( column, order, true );
+				},
+				{ rootMargin: '0px 0px -100px 0px' }
+			);
+			initialSortObserver.observe( tBody );
+		}
 
 		headers.forEach( ( headerCell, index ) => {
 			headerCell.addEventListener( 'click', () => {
+				initialSortObserver?.disconnect();
 				const isAscending =
 					headerCell.classList.contains( 'th-sort-asc' );
 				const newIsAscending = ! isAscending;
